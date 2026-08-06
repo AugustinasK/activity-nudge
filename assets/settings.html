@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>activityNudge — Settings</title>
+<style>
+  :root { --bg:#f4f4f2; --card:#fff; --ink:#1c1c1c; --muted:#6b6b6b; --line:#dcdcd8; --accent:#d9f24a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181b; --card:#1f2125; --ink:#ececec; --muted:#9a9a9a; --line:#303338; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding:1.25rem;
+  }
+  h1 { font-size:1.05rem; margin:0 0 .2rem; }
+  .sub { color:var(--muted); font-size:.85rem; margin:0 0 1.2rem; }
+  fieldset { border:1px solid var(--line); border-radius:.6rem; background:var(--card); padding:.9rem; margin:0 0 .9rem; }
+  legend { font-size:.78rem; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); padding:0 .35rem; }
+  label { display:block; margin-bottom:.7rem; }
+  label:last-child { margin-bottom:0; }
+  .lbl { display:block; margin-bottom:.25rem; }
+  .hint { color:var(--muted); font-size:.78rem; margin-top:.2rem; }
+  input[type=number], input[type=text], textarea {
+    width:100%; padding:.45rem .55rem; border:1px solid var(--line); border-radius:.35rem;
+    background:var(--bg); color:var(--ink); font:inherit;
+  }
+  textarea { resize:vertical; min-height:3.6rem; }
+  .row { display:flex; gap:.7rem; }
+  .row > label { flex:1; }
+  .check { display:flex; align-items:center; gap:.5rem; }
+  .check input { width:auto; }
+  .actions { display:flex; gap:.5rem; align-items:center; margin-top:.25rem; }
+  button {
+    font:inherit; padding:.45rem .9rem; border:1px solid var(--ink); border-radius:.35rem;
+    background:var(--accent); color:#20260a; cursor:pointer; font-weight:600;
+  }
+  button.ghost { background:transparent; color:var(--ink); font-weight:400; }
+  #saved { color:var(--muted); font-size:.82rem; }
+</style>
+</head>
+<body>
+  <h1>activityNudge</h1>
+  <p class="sub">Reminds you to stand up after a stretch of uninterrupted work. A real break resets the timer on its own.</p>
+
+  <fieldset>
+    <legend>Timing</legend>
+    <div class="row">
+      <label>
+        <span class="lbl">Nudge after (minutes)</span>
+        <input type="number" id="nudgeAfterMinutes" min="1" max="600">
+      </label>
+      <label>
+        <span class="lbl">Cooldown (minutes)</span>
+        <input type="number" id="cooldownMinutes" min="1" max="600">
+      </label>
+    </div>
+    <label>
+      <span class="lbl">A break means this many idle seconds</span>
+      <input type="number" id="breakAfterSeconds" min="30" max="3600">
+      <span class="hint">No keyboard or mouse for this long counts as a real break and resets the timer.</span>
+    </label>
+    <div class="row">
+      <label>
+        <span class="lbl">Active from (hour)</span>
+        <input type="number" id="activeFromHour" min="0" max="23">
+      </label>
+      <label>
+        <span class="lbl">Active until (hour)</span>
+        <input type="number" id="activeToHour" min="0" max="23">
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Message</legend>
+    <label>
+      <span class="lbl">Title</span>
+      <input type="text" id="title">
+    </label>
+    <label>
+      <span class="lbl">Body</span>
+      <textarea id="body"></textarea>
+      <span class="hint"><code>{minutes}</code> is replaced with how long you had been working.</span>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Behaviour</legend>
+    <label class="check"><input type="checkbox" id="launchAtLogin"> Start automatically with the system</label>
+    <label class="check"><input type="checkbox" id="enabled"> Nudges enabled</label>
+  </fieldset>
+
+  <div class="actions">
+    <button id="save">Save</button>
+    <button id="test" class="ghost">Send test</button>
+    <button id="reset" class="ghost">Defaults</button>
+    <span id="saved"></span>
+  </div>
+
+<script>
+  const NUM = ['nudgeAfterMinutes','cooldownMinutes','breakAfterSeconds','activeFromHour','activeToHour'];
+  const TXT = ['title','body'];
+  const CHK = ['launchAtLogin','enabled'];
+  const el = (id) => document.getElementById(id);
+
+  function fill(s) {
+    NUM.forEach(k => el(k).value = s[k]);
+    TXT.forEach(k => el(k).value = s[k]);
+    CHK.forEach(k => el(k).checked = !!s[k]);
+  }
+  function collect() {
+    const out = {};
+    NUM.forEach(k => out[k] = Number(el(k).value));
+    TXT.forEach(k => out[k] = el(k).value);
+    CHK.forEach(k => out[k] = el(k).checked);
+    return out;
+  }
+  function flash(msg) {
+    el('saved').textContent = msg;
+    setTimeout(() => { el('saved').textContent = ''; }, 2000);
+  }
+
+  window.nudge.get().then(fill);
+  // Saved values come back sanitised, so the form always shows what actually
+  // took effect rather than what was typed.
+  el('save').onclick = () => window.nudge.set(collect()).then(s => { fill(s); flash('Saved'); });
+  el('test').onclick = () => window.nudge.test().then(() => flash('Test sent'));
+  el('reset').onclick = () => window.nudge.defaults().then(d => { fill(d); flash('Defaults loaded — press Save'); });
+</script>
+</body>
+</html>

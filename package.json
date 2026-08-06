@@ -1,0 +1,43 @@
+{
+  "name": "activity-nudge",
+  "productName": "activityNudge",
+  "version": "0.1.0",
+  "description": "A quiet tray app that reminds you to stand up and check your posture after a stretch of uninterrupted work.",
+  "main": "dist/main.js",
+  "license": "MIT",
+  "author": "Augustinas Keturakis",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && electron .",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/**/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.2"
+  },
+  "build": {
+    "appId": "lt.workshopai.activitynudge",
+    "productName": "activityNudge",
+    "files": [
+      "dist/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "dir"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.healthcare-fitness"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility"
+    }
+  }
+}
