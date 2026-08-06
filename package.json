@@ -9,9 +9,9 @@
   "scripts": {
     "build": "tsc",
     "start": "npm run build && electron .",
-    "dist": "npm run build && electron-builder",
-    "dist:win": "npm run build && electron-builder --win",
-    "dist:mac": "npm run build && electron-builder --mac",
+    "dist": "npm run build && electron-builder --publish never",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
     "test": "tsc -p tsconfig.test.json && node --test dist-test/**/*.test.js"
   },
   "devDependencies": {
