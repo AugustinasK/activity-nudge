@@ -58,6 +58,10 @@ npm run dist:mac     # macOS
 npm run dist         # current platform
 ```
 
+**Windows:** the installer is unsigned, so SmartScreen shows "Windows protected your PC". Click *More info* → *Run anyway*. There is no form to fill in for this: SmartScreen's "unknown publisher" prompt is a reputation signal, not a malware detection, and consumer endpoints have no manual review path. Microsoft's file-submission form clears a false *detection*, which is a different problem.
+
+Signing would change the shape of it rather than remove it: an unsigned build starts from zero reputation with every release, whereas a signed one accrues reputation to the certificate. Since 2024 an EV certificate no longer grants instant trust either. Trusted Signing (now Artifact Signing) is about $10/month and open to individuals — worth it once this is distributed widely, not before.
+
 **macOS:** builds here are unsigned, so the first launch shows Gatekeeper's warning. Open it once via right-click → Open, or System Settings → Privacy & Security → Open Anyway. Signing requires a paid Apple Developer account and is deliberately not part of this project.
 
 ## Development
