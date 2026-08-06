@@ -1,10 +1,11 @@
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, Notification, powerMonitor, Tray } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, nativeImage, nativeTheme, Notification, powerMonitor, shell, Tray } from 'electron';
 import { join } from 'node:path';
 
 import { DEFAULTS, load, save, type Settings } from './settings';
 import { renderBody, tick, type TrackerState } from './tracker';
 
 const TICK_MS = 30_000;
+const HOME_URL = 'https://workshopai.lt';
 
 let tray: Tray | null = null;
 let settingsWindow: BrowserWindow | null = null;
@@ -20,9 +21,12 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 function trayIcon(): Electron.NativeImage {
-  const icon = nativeImage.createFromPath(join(__dirname, '..', 'assets', 'tray.png'));
+  // macOS handles light/dark itself through template images. Windows and Linux
+  // do not, so the file is picked to match the current system theme — a white
+  // glyph is invisible on a light taskbar.
+  const file = process.platform === 'darwin' || nativeTheme.shouldUseDarkColors ? 'tray.png' : 'tray-light.png';
+  const icon = nativeImage.createFromPath(join(__dirname, '..', 'assets', file));
   if (icon.isEmpty()) return icon;
-  // macOS wants a small template image so the icon follows the menu bar theme.
   const resized = icon.resize({ width: 16, height: 16 });
   if (process.platform === 'darwin') resized.setTemplateImage(true);
   return resized;
@@ -52,6 +56,8 @@ function buildMenu() {
       { label: 'Reset timer', click: () => { state = { ...state, streakSeconds: 0 }; buildMenu(); } },
       { type: 'separator' },
       { label: 'Settings…', click: openSettings },
+      { type: 'separator' },
+      { label: 'Activity Nudge — workshopai.lt', click: () => shell.openExternal(HOME_URL) },
       { label: 'Quit', click: () => app.quit() },
     ]),
   );
@@ -118,7 +124,10 @@ app.whenReady().then(() => {
   if (process.platform === 'win32') app.setAppUserModelId('lt.workshopai.activity-nudge');
 
   tray = new Tray(trayIcon());
+  tray.on('double-click', openSettings);
   buildMenu();
+
+  nativeTheme.on('updated', () => tray?.setImage(trayIcon()));
 
   // A resumed machine should not count the time it spent asleep as sitting.
   powerMonitor.on('resume', () => { state = { ...state, streakSeconds: 0 }; lastTickAt = Date.now(); });
@@ -136,6 +145,7 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('settings:defaults', () => DEFAULTS);
   ipcMain.handle('settings:test', () => { notify(settings.nudgeAfterMinutes); });
+  ipcMain.handle('app:home', () => shell.openExternal(HOME_URL));
 });
 
 app.on('before-quit', () => { if (timer) clearInterval(timer); });

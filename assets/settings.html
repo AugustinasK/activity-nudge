@@ -38,6 +38,8 @@
   }
   button.ghost { background:transparent; color:var(--ink); font-weight:400; }
   #saved { color:var(--muted); font-size:.82rem; }
+  .madeby { color:var(--muted); font-size:.8rem; margin:0 0 .9rem; }
+  .madeby a { color:var(--ink); }
 </style>
 </head>
 <body>
@@ -92,6 +94,8 @@
     <label class="check"><input type="checkbox" id="enabled"> Nudges enabled</label>
   </fieldset>
 
+  <p class="madeby">Free and open source · <a href="#" id="home">workshopai.lt</a></p>
+
   <div class="actions">
     <button id="save">Save</button>
     <button id="test" class="ghost">Send test</button>
@@ -127,6 +131,7 @@
   // took effect rather than what was typed.
   el('save').onclick = () => window.nudge.set(collect()).then(s => { fill(s); flash('Saved'); });
   el('test').onclick = () => window.nudge.test().then(() => flash('Test sent'));
+  el('home').onclick = (e) => { e.preventDefault(); window.nudge.home(); };
   el('reset').onclick = () => window.nudge.defaults().then(d => { fill(d); flash('Defaults loaded — press Save'); });
 </script>
 </body>

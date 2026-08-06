@@ -4,8 +4,12 @@ A quiet tray app that reminds you to stand up after a stretch of uninterrupted w
 
 No account, no server, no telemetry. It runs on your machine, counts on your machine, and talks to nothing.
 
+[![Download](https://img.shields.io/github/v/release/AugustinasK/activity-nudge?label=Download&style=for-the-badge&color=1c1c1c)](https://github.com/AugustinasK/activity-nudge/releases/latest)
+
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-333)
 ![license](https://img.shields.io/badge/license-MIT-333)
+
+**[⬇ Download the latest release](https://github.com/AugustinasK/activity-nudge/releases/latest)** — Windows installer, macOS `.dmg`, Linux AppImage.
 
 ## Why another reminder app
 
@@ -39,7 +43,13 @@ Everything is configurable from the tray menu → **Settings…**
 
 ## Install
 
-Download a build from [Releases](../../releases), or build it yourself:
+| Platform | File |
+|---|---|
+| Windows | `ActivityNudge-Setup-x.y.z.exe` |
+| macOS | `Activity Nudge-x.y.z.dmg` (Intel and Apple Silicon) |
+| Linux | `Activity Nudge-x.y.z.AppImage` |
+
+Grab one from **[Releases](https://github.com/AugustinasK/activity-nudge/releases/latest)**, or build it yourself:
 
 ```bash
 npm install

@@ -1,0 +1,45 @@
+name: Release
+
+# Paleidžiama pažymėjus versiją. macOS build'o kitaip nepadarytume: jį galima
+# surinkti tik ant macOS, o viešiems repo GitHub tokį vykdytoją duoda nemokamai.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            build: npm run dist:win
+          - os: macos-latest
+            build: npm run dist:mac
+          - os: ubuntu-latest
+            build: npm run dist
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: ${{ matrix.build }}
+        env:
+          # Be parašo — žr. README. Kintamasis neleidžia electron-builder
+          # bandyti pasirašyti ir dėl to nulūžti.
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: false
+          files: |
+            release/*.exe
+            release/*.dmg
+            release/*.AppImage

@@ -6,4 +6,5 @@ contextBridge.exposeInMainWorld('nudge', {
   set: (s: unknown) => ipcRenderer.invoke('settings:set', s),
   defaults: () => ipcRenderer.invoke('settings:defaults'),
   test: () => ipcRenderer.invoke('settings:test'),
+  home: () => ipcRenderer.invoke('app:home'),
 });
