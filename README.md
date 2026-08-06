@@ -1,4 +1,4 @@
-# activityNudge
+# Activity Nudge
 
 A quiet tray app that reminds you to stand up after a stretch of uninterrupted work.
 

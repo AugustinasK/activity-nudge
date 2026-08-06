@@ -1,6 +1,6 @@
 {
   "name": "activity-nudge",
-  "productName": "activityNudge",
+  "productName": "Activity Nudge",
   "version": "0.1.0",
   "description": "A quiet tray app that reminds you to stand up and check your posture after a stretch of uninterrupted work.",
   "main": "dist/main.js",
@@ -21,8 +21,8 @@
     "typescript": "^5.7.2"
   },
   "build": {
-    "appId": "lt.workshopai.activitynudge",
-    "productName": "activityNudge",
+    "appId": "lt.workshopai.activity-nudge",
+    "productName": "Activity Nudge",
     "files": [
       "dist/**/*",
       "!dist/**/*.test.*",
@@ -30,7 +30,14 @@
       "package.json"
     ],
     "win": {
-      "target": "dir"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
     },
     "mac": {
       "target": "dmg",
@@ -42,6 +49,14 @@
     },
     "directories": {
       "output": "release"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Activity Nudge",
+      "artifactName": "ActivityNudge-Setup-${version}.${ext}"
     }
   }
 }

@@ -55,7 +55,7 @@ function buildMenu() {
       { label: 'Quit', click: () => app.quit() },
     ]),
   );
-  tray.setToolTip(`activityNudge — ${statusLine()}`);
+  tray.setToolTip(`Activity Nudge — ${statusLine()}`);
 }
 
 function notify(minutes: number) {
@@ -93,7 +93,7 @@ function openSettings() {
     width: 460,
     height: 640,
     resizable: false,
-    title: 'activityNudge — Settings',
+    title: 'Activity Nudge — Settings',
     autoHideMenuBar: true,
     webPreferences: { preload: join(__dirname, 'preload.js') },
   });
@@ -115,7 +115,7 @@ app.whenReady().then(() => {
   applyLaunchAtLogin(settings.launchAtLogin);
 
   if (process.platform === 'darwin') app.dock?.hide();
-  if (process.platform === 'win32') app.setAppUserModelId('lt.workshopai.activitynudge');
+  if (process.platform === 'win32') app.setAppUserModelId('lt.workshopai.activity-nudge');
 
   tray = new Tray(trayIcon());
   buildMenu();
