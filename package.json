@@ -1,7 +1,7 @@
 {
   "name": "activity-nudge",
   "productName": "Activity Nudge",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A quiet tray app that reminds you to stand up and check your posture after a stretch of uninterrupted work.",
   "main": "dist/main.js",
   "license": "MIT",

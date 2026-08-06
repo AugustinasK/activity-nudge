@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain, Menu, nativeImage, nativeTheme, Notificati
 import { join } from 'node:path';
 
 import { DEFAULTS, load, save, type Settings } from './settings';
-import { renderBody, tick, type TrackerState } from './tracker';
+import { renderBody, statusLine, tick, type TrackerState } from './tracker';
 
 const TICK_MS = 30_000;
 const HOME_URL = 'https://workshopai.lt';
@@ -32,18 +32,15 @@ function trayIcon(): Electron.NativeImage {
   return resized;
 }
 
-function statusLine(): string {
-  if (!settings.enabled) return 'Paused';
-  const mins = Math.floor(state.streakSeconds / 60);
-  const left = Math.max(0, settings.nudgeAfterMinutes - mins);
-  return `Sitting ${mins} min · next nudge in ${left} min`;
+function status(): string {
+  return statusLine(settings, state, { now: Date.now(), hour: new Date().getHours() });
 }
 
 function buildMenu() {
   if (!tray) return;
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: statusLine(), enabled: false },
+      { label: status(), enabled: false },
       { type: 'separator' },
       {
         label: settings.enabled ? 'Pause' : 'Resume',
@@ -61,7 +58,7 @@ function buildMenu() {
       { label: 'Quit', click: () => app.quit() },
     ]),
   );
-  tray.setToolTip(`Activity Nudge — ${statusLine()}`);
+  tray.setToolTip(`Activity Nudge — ${status()}`);
 }
 
 function notify(minutes: number) {

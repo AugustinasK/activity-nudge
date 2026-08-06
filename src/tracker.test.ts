@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { DEFAULTS, sanitize, withinActiveHours, type Settings } from './settings';
-import { renderBody, tick, type TrackerState } from './tracker';
+import { renderBody, statusLine, tick, type TrackerState } from './tracker';
 
 const S = (over: Partial<Settings> = {}): Settings => ({ ...DEFAULTS, ...over });
 const FRESH: TrackerState = { streakSeconds: 0, lastNudgeAt: 0 };
@@ -123,4 +123,33 @@ test('settings from the form are clamped, never trusted', () => {
 test('non-numeric input falls back to the default', () => {
   const s = sanitize({ nudgeAfterMinutes: 'abc' as unknown as number });
   assert.equal(s.nudgeAfterMinutes, DEFAULTS.nudgeAfterMinutes);
+});
+
+/**
+ * The label is the only thing the user ever sees between nudges, so a label
+ * that promises a nudge which cannot come is a bug in its own right.
+ */
+test('outside active hours the label says why, not "in 0 min"', () => {
+  const s = { ...DEFAULTS, activeFromHour: 8, activeToHour: 23 };
+  const line = statusLine(s, { streakSeconds: 75 * 60, lastNudgeAt: 0 }, { now: 0, hour: 0 });
+  assert.equal(line, 'Sitting 75 min · quiet until 08:00');
+});
+
+test('during the cooldown the countdown follows the cooldown, not the streak', () => {
+  const s = { ...DEFAULTS, nudgeAfterMinutes: 60, cooldownMinutes: 60 };
+  const now = 10 * 60 * 60_000;
+  // Nudged 20 minutes ago, so 40 remain — even though the streak is short.
+  const line = statusLine(s, { streakSeconds: 5 * 60, lastNudgeAt: now - 20 * 60_000 }, { now, hour: 10 });
+  assert.equal(line, 'Sitting 5 min · next nudge in 55 min');
+});
+
+test('within active hours and idle cooldown the countdown is the streak', () => {
+  const s = { ...DEFAULTS, nudgeAfterMinutes: 60 };
+  const line = statusLine(s, { streakSeconds: 10 * 60, lastNudgeAt: 0 }, { now: 0, hour: 10 });
+  assert.equal(line, 'Sitting 10 min · next nudge in 50 min');
+});
+
+test('paused says paused, whatever the clock', () => {
+  const s = { ...DEFAULTS, enabled: false };
+  assert.equal(statusLine(s, { streakSeconds: 999, lastNudgeAt: 0 }, { now: 0, hour: 3 }), 'Paused');
 });

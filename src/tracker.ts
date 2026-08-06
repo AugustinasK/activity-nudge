@@ -62,6 +62,38 @@ export function tick(settings: Settings, state: TrackerState, input: TickInput):
   return { state: { ...state, streakSeconds }, nudge: false, minutes };
 }
 
+/**
+ * What the tray should say right now.
+ *
+ * The label used to be derived from the streak alone: `nudgeAfterMinutes -
+ * minutes`, floored at zero. Past the active hours that left it reading "next
+ * nudge in 0 min" for as long as you kept working, while no nudge was ever
+ * going to arrive — the app looked broken when it was in fact doing exactly
+ * what it had been told (Augi, 2026-08-06).
+ *
+ * A countdown must count down to something real. When nothing is due, the label
+ * says why instead of promising zero.
+ */
+export function statusLine(settings: Settings, state: TrackerState,
+                           input: { now: number; hour: number }): string {
+  if (!settings.enabled) return 'Paused';
+
+  const minutes = Math.floor(state.streakSeconds / 60);
+  const sitting = `Sitting ${minutes} min`;
+
+  if (!withinActiveHours(settings, input.hour)) {
+    const from = String(settings.activeFromHour).padStart(2, '0');
+    return `${sitting} · quiet until ${from}:00`;
+  }
+
+  const untilReady = Math.max(0, settings.nudgeAfterMinutes - minutes);
+  const cooldownLeft = state.lastNudgeAt === 0
+    ? 0
+    : Math.max(0, Math.ceil((state.lastNudgeAt + settings.cooldownMinutes * 60_000 - input.now) / 60_000));
+
+  return `${sitting} · next nudge in ${Math.max(untilReady, cooldownLeft)} min`;
+}
+
 export function renderBody(template: string, minutes: number): string {
   return template.replace(/\{minutes\}/g, String(minutes));
 }
