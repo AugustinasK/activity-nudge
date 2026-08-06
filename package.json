@@ -25,6 +25,7 @@
     "productName": "activityNudge",
     "files": [
       "dist/**/*",
+      "!dist/**/*.test.*",
       "assets/**/*",
       "package.json"
     ],
@@ -38,6 +39,9 @@
     "linux": {
       "target": "AppImage",
       "category": "Utility"
+    },
+    "directories": {
+      "output": "release"
     }
   }
 }
