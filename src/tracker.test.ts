@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { DEFAULTS, sanitize, withinActiveHours, type Settings } from './settings';
-import { renderBody, statusLine, tick, type TrackerState } from './tracker';
+import { renderBody, statusLine, tick, type TrackerState, shouldOpenSettings, AUTOSTART_FLAG } from './tracker';
 
 const S = (over: Partial<Settings> = {}): Settings => ({ ...DEFAULTS, ...over });
 const FRESH: TrackerState = { streakSeconds: 0, lastNudgeAt: 0 };
@@ -152,4 +152,18 @@ test('within active hours and idle cooldown the countdown is the streak', () => 
 test('paused says paused, whatever the clock', () => {
   const s = { ...DEFAULTS, enabled: false };
   assert.equal(statusLine(s, { streakSeconds: 999, lastNudgeAt: 0 }, { now: 0, hour: 3 }), 'Paused');
+});
+
+test('a second launch opens settings when a person started it', () => {
+  assert.equal(shouldOpenSettings(['C:\\...\\Activity Nudge.exe']), true);
+});
+
+test('a second launch stays quiet when Windows started it', () => {
+  // Augi's machine carried TWO autostart entries for the same exe, so every
+  // boot launched a second copy — and it greeted him with a settings window.
+  assert.equal(shouldOpenSettings(['C:\\...\\Activity Nudge.exe', AUTOSTART_FLAG]), false);
+});
+
+test('the flag is read anywhere in the arguments', () => {
+  assert.equal(shouldOpenSettings(['exe', '--other', AUTOSTART_FLAG, '--more']), false);
 });

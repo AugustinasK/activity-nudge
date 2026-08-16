@@ -15,6 +15,13 @@ export interface Settings {
   title: string;
   body: string;
   launchAtLogin: boolean;
+  /**
+   * Start into the tray, without the settings window.
+   *
+   * On by default: a nudge app has nothing to say at boot, and a window that
+   * opens by itself every morning is something to close every morning.
+   */
+  startMinimized: boolean;
   enabled: boolean;
 }
 
@@ -28,6 +35,7 @@ export const DEFAULTS: Settings = {
   // {minutes} is replaced with the actual streak length.
   body: "You've been at it for {minutes} minutes. Stand up, roll your shoulders back.",
   launchAtLogin: true,
+  startMinimized: true,
   enabled: true,
 };
 
@@ -55,6 +63,7 @@ export function sanitize(input: Partial<Settings>): Settings {
   out.title = String(out.title ?? '').trim() || DEFAULTS.title;
   out.body = String(out.body ?? '').trim() || DEFAULTS.body;
   out.launchAtLogin = Boolean(out.launchAtLogin);
+  out.startMinimized = Boolean(out.startMinimized);
   out.enabled = Boolean(out.enabled);
   return out;
 }

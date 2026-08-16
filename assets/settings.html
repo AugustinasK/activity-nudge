@@ -91,6 +91,7 @@
   <fieldset>
     <legend>Behaviour</legend>
     <label class="check"><input type="checkbox" id="launchAtLogin"> Start automatically with the system</label>
+    <label class="check"><input type="checkbox" id="startMinimized"> Start quietly in the tray, without this window</label>
     <label class="check"><input type="checkbox" id="enabled"> Nudges enabled</label>
   </fieldset>
 
@@ -106,7 +107,7 @@
 <script>
   const NUM = ['nudgeAfterMinutes','cooldownMinutes','breakAfterSeconds','activeFromHour','activeToHour'];
   const TXT = ['title','body'];
-  const CHK = ['launchAtLogin','enabled'];
+  const CHK = ['launchAtLogin','startMinimized','enabled'];
   const el = (id) => document.getElementById(id);
 
   function fill(s) {

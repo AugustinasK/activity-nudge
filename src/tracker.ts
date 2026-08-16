@@ -97,3 +97,23 @@ export function statusLine(settings: Settings, state: TrackerState,
 export function renderBody(template: string, minutes: number): string {
   return template.replace(/\{minutes\}/g, String(minutes));
 }
+
+/** Flag the autostart entry carries, so a launch can say where it came from. */
+export const AUTOSTART_FLAG = '--autostart';
+
+/**
+ * Should a SECOND launch bring up the settings window?
+ *
+ * Only one copy may run, so a second launch is normally a person double-clicking
+ * the icon and wondering why nothing happened — showing settings is the right
+ * answer for them.
+ *
+ * It is the wrong answer at boot. Windows can hold more than one autostart entry
+ * for the same program (Augi's machine had two: one from the installer, one
+ * written by Electron), and then the second one greets him with a window every
+ * morning. The flag is what tells the two situations apart — the argument list,
+ * not a guess about timing.
+ */
+export function shouldOpenSettings(argv: readonly string[]): boolean {
+    return !argv.includes(AUTOSTART_FLAG);
+}

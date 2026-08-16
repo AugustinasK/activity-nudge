@@ -1,8 +1,9 @@
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, nativeTheme, Notification, powerMonitor, shell, Tray } from 'electron';
+import { execFile } from 'node:child_process';
 import { join } from 'node:path';
 
 import { DEFAULTS, load, save, type Settings } from './settings';
-import { renderBody, statusLine, tick, type TrackerState } from './tracker';
+import { AUTOSTART_FLAG, renderBody, shouldOpenSettings, statusLine, tick, type TrackerState } from './tracker';
 
 const TICK_MS = 30_000;
 const HOME_URL = 'https://workshopai.lt';
@@ -104,21 +105,58 @@ function openSettings() {
   settingsWindow.on('closed', () => { settingsWindow = null; });
 }
 
-function applyLaunchAtLogin(enabled: boolean) {
-  // Not supported when running from a dev checkout on Linux; harmless to skip.
-  if (process.platform === 'linux') return;
-  app.setLoginItemSettings({ openAtLogin: enabled, openAsHidden: true });
+/**
+ * Windows writes the autostart entry under a key named after the app, and the
+ * name depends on whether `setAppUserModelId` has run yet. An earlier version
+ * called it AFTER registering autostart, so the entry landed under
+ * `lt.workshopai.activity-nudge`; the current order produces
+ * `electron.app.Activity Nudge`. Both stayed, both launched, and the second
+ * copy opened the settings window on every boot (Augi 2026-08-16).
+ *
+ * Removing the stale key is the other half of the fix — the ordering below
+ * stops new duplicates, this clears the one already there. Silent by design: on
+ * a machine that never had it, there is nothing to report.
+ */
+function removeLegacyAutostart() {
+  if (process.platform !== 'win32') return;
+  execFile(
+    'reg',
+    ['delete', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', '/v', 'lt.workshopai.activity-nudge', '/f'],
+    () => { /* absent is the normal case */ },
+  );
 }
 
-app.on('second-instance', openSettings);
+function applyLaunchAtLogin(settings: Settings) {
+  // Not supported when running from a dev checkout on Linux; harmless to skip.
+  if (process.platform === 'linux') return;
+  app.setLoginItemSettings({
+    openAtLogin: settings.launchAtLogin,
+    // macOS only, and ignored on Windows — which is why the flag below exists.
+    openAsHidden: settings.startMinimized,
+    // The argument is what lets a launch say where it came from. Windows can
+    // hold more than one autostart entry for the same program, and without it
+    // the extra copy greets you with the settings window every morning.
+    args: settings.startMinimized ? [AUTOSTART_FLAG] : [],
+  });
+}
+
+app.on('second-instance', (_e, argv) => {
+  // A person double-clicking the icon wants the window. A duplicate autostart
+  // entry does not, and says so through its arguments.
+  if (shouldOpenSettings(argv)) openSettings();
+});
 app.on('window-all-closed', () => { /* tray app: closing the window must not quit */ });
 
 app.whenReady().then(() => {
   settings = load();
-  applyLaunchAtLogin(settings.launchAtLogin);
 
+  // Identity first: the autostart key is named after the app, so registering
+  // it before this line writes the entry under a different name.
   if (process.platform === 'darwin') app.dock?.hide();
   if (process.platform === 'win32') app.setAppUserModelId('lt.workshopai.activity-nudge');
+
+  removeLegacyAutostart();
+  applyLaunchAtLogin(settings);
 
   tray = new Tray(trayIcon());
   tray.on('double-click', openSettings);
@@ -136,7 +174,7 @@ app.whenReady().then(() => {
   ipcMain.handle('settings:get', () => settings);
   ipcMain.handle('settings:set', (_e, next: Settings) => {
     settings = save(next);
-    applyLaunchAtLogin(settings.launchAtLogin);
+    applyLaunchAtLogin(settings);
     buildMenu();
     return settings;
   });
