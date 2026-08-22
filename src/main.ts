@@ -62,13 +62,42 @@ function buildMenu() {
   tray.setToolTip(`Activity Nudge — ${status()}`);
 }
 
+/**
+ * Kiek laiko priminimas kabo, kol pats užsidaro.
+ *
+ * Windows pranešimas, kurio niekas neuždaro, lieka platformos eilėje. Vieno
+ * užtenka: 2026-08-22 Augio kompiuteryje `WpnUserService` dėl tokios eilutės
+ * ėmė kalti į diską po 6-7 MB/s ir per parą prirašė dešimtis gigabaitų. Bazėje
+ * gulėjo mūsų pačių priminimas („Tu jau sėdi 60 minučių"), o platforma jo
+ * nepristatydavo ir kartojo be perstojo.
+ *
+ * Priminimas yra bakstelėjimas, ne dokumentas: po pusės minutės jis nieko
+ * nebepasako, o eilėje kainuoja realiai.
+ */
+const NUDGE_TTL_MS = 30_000;
+
+let lastNudge: Notification | null = null;
+
 function notify(minutes: number) {
   if (!Notification.isSupported()) return;
-  new Notification({
+
+  // Ankstesnis priminimas užsidaro PRIEŠ naują: du „pasikrutink" vienas ant kito
+  // nieko neprideda, o eilė auga.
+  lastNudge?.close();
+
+  const n = new Notification({
     title: settings.title,
     body: renderBody(settings.body, minutes),
     silent: false,
-  }).show();
+  });
+  lastNudge = n;
+  n.on('close', () => {
+    if (lastNudge === n) lastNudge = null;
+  });
+  n.show();
+  setTimeout(() => {
+    n.close();
+  }, NUDGE_TTL_MS).unref?.();
 }
 
 function runTick() {
